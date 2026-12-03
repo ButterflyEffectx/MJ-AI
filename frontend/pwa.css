@@ -39,3 +39,37 @@ body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-ri
 .gate{max-width:360px;margin:6vh auto;display:grid;justify-items:center;gap:12px;text-align:center}
 .gate img{height:150px;object-fit:contain}.gate .field{width:100%;text-align:center}.gate .btn{width:100%}
 #demoreset{display:block;margin:14px auto 0}
+
+/* การ์ดชื่อ: พี่เอ็มเจกับมหาวิทยาลัยแม่โจ้อยู่ใบเดียวกัน */
+.idcard{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:11px;margin:0 2px 22px;padding:12px;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(135deg,#17492f,#2f7a50);border-bottom:3px solid #d6a93b;box-shadow:0 6px 16px #172f2724;transition:transform .16s,box-shadow .16s}
+.idcard:hover{transform:translateY(-2px);box-shadow:0 10px 22px #172f2733}
+.idmarks{display:flex;align-items:center}
+.idmascot,.idlogo{width:46px;height:46px;flex:none;border-radius:50%;background:#fff;border:2px solid #fff}
+.idmascot{object-fit:cover;background:#e2efdc}
+.idlogo{object-fit:contain;padding:0;box-shadow:0 0 0 1px #d6a93b}
+.idcard.has-logo .idmarks{gap:10px}.idcard.has-logo .idmascot,.idcard.has-logo .idlogo{width:58px;height:58px}
+.idname{min-width:0;font:700 21px/1.15 "Segoe UI",sans-serif;letter-spacing:-.5px}
+.idname small{display:block;margin-top:4px;font:400 12px/1.4 "Noto Sans Thai",Tahoma,sans-serif;letter-spacing:0;color:#cfe5d3}
+.iduni{grid-column:1/-1;margin-top:9px;padding-top:8px;border-top:1px solid #ffffff33;line-height:1.5}
+.iduni b{display:block;font-size:14px}.iduni small{display:block;font-size:9.5px;letter-spacing:1px;color:#f3dc9a}
+/* มีตราแล้ว: ตรากับมาสคอตอยู่แถวบน ชื่ออยู่ใต้ */
+.idcard.has-logo{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;row-gap:7px}
+.idcard.has-logo .iduni{justify-self:stretch;margin-top:2px}
+/* จอเตี้ย: ย่อป้ายและช่องไฟ ปุ่มบัญชีด้านล่างต้องไม่หลุดจอ */
+#side{overflow-y:auto}
+@media(max-height:760px){.idcard{margin-bottom:8px;padding:8px 10px}.idcard .idmascot,.idcard .idlogo,.idcard.has-logo .idmascot,.idcard.has-logo .idlogo{width:36px;height:36px}.idcard.has-logo .idmarks{gap:5px}.idcard .idname{font-size:18px}.idcard .idname small{display:none}.idcard.has-logo{grid-template-columns:auto minmax(0,1fr);justify-items:start;text-align:left}.iduni{margin-top:6px;padding-top:5px}.iduni small{display:none}.iduni b{font-size:13px}#side .navsep{margin:8px 10px}#side .navitem{padding-top:8px;padding-bottom:8px;margin:1px 0}#side .install-btn{padding:5px;margin-top:4px}#side .profile{padding-top:9px}#side{padding-top:16px;padding-bottom:10px}}
+
+/* ตัวโหลด: พี่เอ็มเจในวงแหวนเขียวทอง */
+.mj-loader{display:grid;justify-items:center;align-content:center;gap:12px;margin:auto;padding:36px 16px;text-align:center;color:#3f5d4d;animation:mj-in .3s .15s ease both}
+.work>.mj-loader{flex:1}
+.mj-ring{position:relative;width:86px;height:86px;display:grid;place-items:center}
+.mj-ring::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#e8f1e3 0 25%,#2f7a50 70%,#d6a93b 92%,#e8f1e3);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));animation:mj-spin 1.1s linear infinite}
+.mj-ring img{width:62px;height:62px;border-radius:50%;object-fit:cover;background:#e2efdc;animation:mj-breathe 1.6s ease-in-out infinite}
+.mj-dots{display:flex;gap:6px}.mj-dots i{width:7px;height:7px;border-radius:50%;background:#2f7a50;animation:mj-hop 1.1s infinite}.mj-dots i:nth-child(2){animation-delay:.15s;background:#7aa55a}.mj-dots i:nth-child(3){animation-delay:.3s;background:#d6a93b}
+.mj-loader p{font-size:14.5px;font-weight:600}
+.mj-loader.splash{min-height:60vh}.mj-loader.splash .mj-ring{width:112px;height:112px}.mj-loader.splash .mj-ring img{width:84px;height:84px}
+.mj-loader small{font-size:13px;color:var(--muted);animation:mj-in .5s 3s ease both}
+@keyframes mj-spin{to{transform:rotate(360deg)}}
+@keyframes mj-breathe{50%{transform:scale(.93)}}
+@keyframes mj-hop{0%,70%,100%{transform:translateY(0);opacity:.5}35%{transform:translateY(-6px);opacity:1}}
+@keyframes mj-in{from{opacity:0}}

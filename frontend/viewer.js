@@ -65,7 +65,7 @@
     tab = { id, title: 'กำลังเปิด…', urls: [], el: document.createElement('section') };
     tab.el.className = 'docview';
     tab.el.setAttribute('role', 'tabpanel');
-    tab.el.innerHTML = '<p class="doc-loading">กำลังเปิดเอกสาร…</p>';
+    tab.el.innerHTML = window.MJ.loader('กำลังเปิดเอกสาร');
     tabs.push(tab);
     host.append(tab.el);
     active = id;
@@ -158,7 +158,7 @@
   // รายการเอกสารของวิชา เปิดจากปุ่มบนหัวแชต
   async function library(courseId, courseName) {
     const dialog = document.querySelector('#modal'), body = document.querySelector('#modalbody');
-    body.innerHTML = '<h2>เอกสารของวิชา' + esc(courseName) + '</h2><p class="muted">กำลังโหลด…</p>';
+    body.innerHTML = '<h2>เอกสารของวิชา' + esc(courseName) + '</h2>' + window.MJ.loader('กำลังหาเอกสาร');
     dialog.showModal();
     try {
       const docs = await api('/courses/' + courseId + '/library');

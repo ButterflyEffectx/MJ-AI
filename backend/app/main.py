@@ -54,7 +54,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(title="MJ AI", docs_url=None, redoc_url=None, openapi_url=None, lifespan=lifespan)
 SECURITY_HEADERS = {
     "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
-                               "font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; "
+                               "font-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src https://www.youtube-nocookie.com; "
                                "frame-ancestors 'none'",
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",

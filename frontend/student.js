@@ -99,6 +99,7 @@
       '<textarea aria-label="คำถามของคุณ" required rows="1" maxlength="1500" placeholder="' + (staff ? 'สั่งงานผู้ช่วยสอน…' : 'ถามพี่ MJ…') + '"></textarea>' +
       '<button class="send" aria-label="ส่งข้อความ">' + icon('send') + '</button></form><p class="hint">' + (staff ? 'AI อาจผิดได้ อาจารย์ตรวจก่อนใช้จริง · ร่างข้อสอบและไฟล์แนบในห้องนี้ นักศึกษาไม่เห็น' : 'พี่ MJ เป็น AI อาจตอบผิดได้ ตรวจสอบจากแหล่งอ้างอิง · Enter เพื่อส่ง, Shift+Enter ขึ้นบรรทัดใหม่') + '</p></footer>';
     work.append(chatbox);
+    if (session.id) chatbox.querySelector('.log').innerHTML = window.MJ.loader('กำลังเปิดบทสนทนา');
 
     const $ = s => chatbox.querySelector(s);
     const log = $('.log'), form = $('form'), input = form.querySelector('textarea'), sendButton = form.querySelector('.send');
@@ -345,6 +346,7 @@
         if (!session.id) { firstLoad = false; return; }
         const rows = await api('/chat/messages?conversation_id=' + session.id + '&after=' + lastId);
         if (!alive) return;
+        log.querySelector('.mj-loader')?.remove();
         if (rows.length) {
           const stick = firstLoad || nearBottom();
           log.querySelectorAll('.row.temp').forEach(e => e.remove());
@@ -594,8 +596,10 @@
     window.MJDocs.mount(work, { select: activate, close: closeTab, add, history });
     root.querySelectorAll('.course-item').forEach(b => { b.onclick = () => views.get(state.active)?.pick(b.dataset.id); });
 
+    work.insertAdjacentHTML('beforeend', window.MJ.loader('กำลังเปิดห้องแชต'));
     (async () => {
       try { listing = await api('/conversations'); } catch { listing = []; }
+      work.querySelector(':scope > .mj-loader')?.remove();
       if (!alive) return;
       // เปิดแท็บที่ค้างไว้กลับมาทั้งหมด แม้ออกจากระบบหรือเปิดจากเครื่องอื่น
       if (!state.tabs.length) {

@@ -101,5 +101,7 @@
     if (!res.ok) throw new Error((await res.json().catch(() => null))?.detail || 'โหลดไฟล์ไม่สำเร็จ (' + res.status + ')');
     return res.blob();
   }
-  window.MJ = { access, api, blob, esc, markdown, store, upload };
+  // ตัวโหลดแบบเดียวกันทั้งเว็บ (พี่เอ็มเจกับวงแหวนหมุน)
+  const loader = (text = 'กำลังโหลด') => '<div class="mj-loader" role="status"><span class="mj-ring"><img src="assets/avatar.webp" alt=""></span><span class="mj-dots" aria-hidden="true"><i></i><i></i><i></i></span><p>' + esc(text) + '</p></div>';
+  window.MJ = { access, api, blob, esc, loader, markdown, store, upload };
 })();

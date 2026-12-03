@@ -329,7 +329,7 @@
 
     const events = [['click', click], ['change', change], ['submit', submit], ['input', input]];
     events.forEach(([name, fn]) => root.addEventListener(name, fn));
-    root.innerHTML = '<p class="muted">กำลังโหลด…</p>';
+    root.innerHTML = window.MJ.loader('กำลังเปิดข้อมูลรายวิชา');
     refresh(true);
     const timer = setInterval(() => refresh(false), 3000);
     const changed = () => refresh(false);
