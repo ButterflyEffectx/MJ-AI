@@ -232,7 +232,7 @@
       box.className = 'quiz-setup';
       box.innerHTML = '<fieldset><legend>เลือกบทที่จะฝึก</legend><div class="chapters">' + meta.chapters.map(c =>
         '<label class="chapter"><input type="checkbox" value="' + esc(c.key) + '"' + (meta.selected?.includes(c.key) ? ' checked' : '') + '><span class="box">' + icon('check') + '</span><span>' + esc(c.label) + '</span></label>').join('') +
-        '</div></fieldset><div class="quiz-count"><span>จำนวนข้อต่อบท</span><select class="field"><option value="5">5 ข้อ</option><option value="10">10 ข้อ</option></select><span class="picked"></span></div><div class="quiz-actions"></div><p class="quiz-note" role="status"></p>';
+        '</div></fieldset><div class="quiz-count"><span>จำนวนข้อต่อบท</span><select class="field"><option value="5">5 ข้อ</option><option value="10">10 ข้อ</option><option value="15">15 ข้อ</option><option value="20">20 ข้อ</option></select><span class="picked"></span></div><div class="quiz-actions"></div><p class="quiz-note" role="status"></p>';
       const count = () => { box.querySelector('.picked').textContent = 'เลือกแล้ว ' + box.querySelectorAll('input:checked').length + ' บท'; };
       box.onchange = count; count();
       const actions = box.querySelector('.quiz-actions');
@@ -267,7 +267,7 @@
       function question() {
         const q = quiz.questions[index];
         card.innerHTML = '<small class="tag">' + icon('quiz') + '<span>ข้อฝึกจากเอกสาร · ไม่ใช่ข้อสอบจริง</span></small><p class="quiz-chapter">' + esc(quiz.chapter) + '</p>' +
-          '<div class="quiz-progress"><progress max="' + total + '" value="' + index + '"></progress><span>ข้อ ' + (index + 1) + '/' + total + '</span></div>' +
+          '<div class="quiz-progress"><progress max="' + total + '" value="' + (index + 1) + '"></progress><span>ข้อ ' + (index + 1) + '/' + total + '</span></div>' +
           '<div class="slide"><p class="quiz-q">' + esc(q.question) + '</p><div class="quiz-choices"></div><div class="quiz-feedback" role="status"></div></div>';
         const list = card.querySelector('.quiz-choices'), feedback = card.querySelector('.quiz-feedback');
         q.choices.forEach((text, choice) => {

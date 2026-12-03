@@ -14,7 +14,8 @@ from .outline import EXAMS
 
 log = logging.getLogger("mj.quiz")
 SKILLS = ["ความจำ", "ความเข้าใจ", "การคำนวณ", "การประยุกต์"]
-COUNTS = (5, 10)
+COUNTS = (5, 10, 15, 20)
+CHECK_BATCH = 10  # ตรวจเฉลยครั้งละกี่ข้อ
 
 QUIZ_SCHEMA = llm.obj({"questions": {"type": "array", "items": llm.obj({
     "question": {"type": "string"},
@@ -132,7 +133,8 @@ def _verified(questions: list[dict], text: str) -> list[dict]:
         + " | ".join(q["choices"]) + f"\nเฉลย: {q['choices'][q['answer_index']]}"
         for q in questions]
     try:
-        scores = decide.nouls(f"เนื้อหาจากเอกสาร:\n{text}", claims)
+        scores = [score for start in range(0, len(claims), CHECK_BATCH)
+                  for score in decide.nouls(f"เนื้อหาจากเอกสาร:\n{text}", claims[start:start + CHECK_BATCH])]
     except decide.DecisionUnavailable as exc:
         raise QuizError(persona.QUIZ_FAILED) from exc  # ไม่ได้ตรวจเฉลย ไม่แจกควิซ
     log.info("ตรวจเฉลย: %s", [round(s, 2) for s in scores])
@@ -150,10 +152,12 @@ def create(conn, student: dict, course_id: int, key: str, count: int, conversati
     asked = [q["question"] for row in conn.execute(
         "SELECT questions FROM quizzes WHERE student_id = %s AND chapter_key = %s ORDER BY id DESC LIMIT 4",
         (student["id"], key)) for q in row["questions"]]
-    prompt = (f"จำนวนข้อ: {count + 2}\nบท: {chapter_label(chapter)}\n\n<เนื้อหา>\n{text}\n</เนื้อหา>"
+    wanted = count + max(2, count // 5)  # เผื่อข้อที่ตรวจเฉลยไม่ผ่าน
+    prompt = (f"จำนวนข้อ: {wanted}\nบท: {chapter_label(chapter)}\n\n<เนื้อหา>\n{text}\n</เนื้อหา>"
               + ("\n\nคำถามที่เคยถามแล้ว ห้ามถามซ้ำ:\n- " + "\n- ".join(asked) if asked else ""))
     try:
-        raw = llm.ask_json(prompts.QUIZ, prompt, QUIZ_SCHEMA, max_tokens=12_000)["questions"]
+        raw = llm.ask_json(prompts.QUIZ, prompt, QUIZ_SCHEMA, max_tokens=max(12_000, wanted * 900),
+                           timeout=150 if count > 10 else None)["questions"]
     except (llm.LLMUnavailable, llm.LLMBadOutput) as exc:
         log.error("สร้างควิซไม่ได้: %s", exc)
         raise QuizError(persona.QUIZ_FAILED) from exc

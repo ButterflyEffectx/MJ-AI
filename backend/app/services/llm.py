@@ -48,7 +48,7 @@ def matches(value, schema: dict) -> bool:
 
 
 def ask_json(system: str, user: str, schema: dict, max_tokens: int = 4000, fast: bool = False,
-             images: list[bytes] | None = None) -> dict:
+             images: list[bytes] | None = None, timeout: int | None = None) -> dict:
     """ได้ JSON ตาม schema ถ้าผลใช้ไม่ได้จะลองซ้ำ 1 ครั้ง
 
     fast=True  ใช้โมเดลเล็กพร้อมให้ API บังคับ schema (งานจัดประเภทสั้นๆ)
@@ -70,7 +70,9 @@ def ask_json(system: str, user: str, schema: dict, max_tokens: int = 4000, fast:
     contents = user
     if images:  # งานดูภาพหลายหน้าใช้เวลานานกว่าปกติ
         contents = [types.Part.from_bytes(data=i, mime_type="image/jpeg") for i in images] + [user]
-        options["http_options"] = types.HttpOptions(timeout=150_000)
+        timeout = timeout or 150
+    if timeout:
+        options["http_options"] = types.HttpOptions(timeout=timeout * 1000)
     problem = ""
     for _ in range(2):
         started = time.time()
