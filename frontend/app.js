@@ -14,7 +14,7 @@ function paintBadge(){
  if(item&&n)item.insertAdjacentHTML('beforeend','<span class="nav-badge" aria-label="รอคำตอบ '+n+' เรื่อง">'+(n>99?'99+':n)+'</span>');
  const menu=document.querySelector('#menu');menu.querySelector('.nav-dot')?.remove();
  if(n)menu.insertAdjacentHTML('beforeend','<span class="nav-dot">'+n+'</span>');
- document.title=(n?'('+n+') ':'')+'MJ AI · มหาวิทยาลัยแม่โจ้';
+ document.title=(n?'('+n+') ':'')+'MJ AI';
  if(navigator.setAppBadge)(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})
 }
 function announce(count){
