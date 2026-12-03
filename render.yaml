@@ -1,0 +1,33 @@
+# Render Blueprint: New > Blueprint แล้วเลือก repository นี้
+services:
+  - type: web
+    name: mj-ai
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      # กรอกเองในหน้า Render (ไม่เก็บใน repository)
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: ACCESS_CODE
+        sync: false
+      - key: ADMIN_CODE
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      # ขีดจำกัดของเว็บสาธิต
+      - key: MAX_UPLOAD_MB
+        value: "15"
+      - key: STORAGE_LIMIT_MB
+        value: "300"
+      - key: SLIDE_REVIEW_MAX_PAGES
+        value: "40"
+      - key: AI_PER_MINUTE
+        value: "15"
+      - key: AI_PER_DAY
+        value: "800"

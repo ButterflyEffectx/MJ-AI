@@ -1,0 +1,51 @@
+.work{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;gap:8px}
+.work>.chatbox{flex:1}
+/* สลับแท็บแล้วไม่เล่นอนิเมชันซ้ำและจำตำแหน่งที่เลื่อนไว้ จึงซ่อนด้วย visibility แทน display:none */
+.work>.chatbox.away,.work.reading>.chatbox,.work>.docview[hidden]{display:flex;position:absolute;inset:0;visibility:hidden;pointer-events:none;z-index:-1}
+.doctabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none;padding:2px}
+.doctabs::-webkit-scrollbar{display:none}
+.doctab{display:flex;align-items:center;flex:none;max-width:240px;background:#fff;border:1.5px solid var(--line);border-radius:12px;transition:background .16s,border-color .16s}
+.doctab>button:first-child,.doctab.chat{display:flex;align-items:center;gap:7px;min-width:0;padding:7px 12px;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.doctab.chat{flex:none;gap:7px}
+.doctab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.doctab.on,.doctab.chat[aria-selected=true]{background:#e2efe0;border-color:#4f8a62;font-weight:700}
+.doctab svg,.doc-tools svg,.lib-list svg,.head-tool svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.doctab-close{display:grid;place-items:center;width:28px;height:28px;margin-right:4px;border-radius:8px;cursor:pointer}.doctab-close:hover{background:#fcebe7;color:#a63e29}.doctab-close svg{width:14px;height:14px}
+.docview{container-type:inline-size;flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.doc-tools{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.doc-title{flex:1;min-width:0}.doc-title b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.doc-title small{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zoom{display:flex;border:1.5px solid var(--line);border-radius:11px;overflow:hidden}.zoom button{width:36px;height:34px;display:grid;place-items:center;cursor:pointer}.zoom button:hover{background:#eef5ed}
+.tool{display:flex;align-items:center;gap:7px;flex:none;border:1.5px solid #c2d3c5;border-radius:11px;padding:6px 13px;font-size:13.5px;font-weight:600;color:#234f39;cursor:pointer;transition:background .16s,transform .16s}
+.tool:hover{background:#eef5ed;transform:translateY(-1px)}.tool.share{background:#205b43;border-color:#205b43;color:#fff}.tool.share:hover{background:#164631}
+.doc-note{padding:8px 16px;font-size:13px;background:#fff8e8;color:#6b5a33}.doc-note:empty{display:none}
+.doc-body{flex:1;min-height:0;overflow:auto;position:relative;background:#e9efe9;padding:12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.doc-pages{width:100%;max-width:900px;margin:0 auto;display:grid;gap:12px}
+.doc-page{margin:0;background:#fff;box-shadow:0 3px 12px #172f2722;border-radius:4px;overflow:hidden}
+.doc-page img{display:block;width:100%;height:auto}
+.doc-page figcaption{text-align:center;font-size:12px;color:var(--muted);padding:5px}
+.doc-page.waiting{aspect-ratio:4/3;display:grid;place-content:end;background:linear-gradient(90deg,#fff 25%,#f3f7f2 45%,#fff 65%);background-size:300% 100%;animation:shimmer 1.4s linear infinite}
+.doc-page.waiting img{opacity:0;height:0}
+.doc-text{background:#fff;border-radius:10px;padding:16px 18px;box-shadow:0 2px 8px #172f2716}.doc-text small{color:var(--muted);font-weight:700}.doc-text p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px;font-size:14.5px}
+.doc-loading{padding:30px;text-align:center;color:var(--muted)}
+.head-tool{display:flex;align-items:center;gap:7px;border:1.5px solid #c2d3c5;border-radius:20px;padding:5px 13px;font-size:13px;font-weight:600;color:#234f39;cursor:pointer;flex:none}
+.head-tool:hover{background:#eef5ed}
+.course-badge{margin-left:auto}
+.cite-open{display:inline-flex;align-items:center;gap:7px;border:1px solid #cfdfcd;border-radius:12px;background:#f6faf4;font-size:13.5px;padding:6px 12px;color:#27583d;cursor:pointer;text-align:left;transition:border-color .16s,background .16s,transform .16s}
+.cite-open:hover{border-color:#2f6a50;background:#e9f4e6;transform:translateY(-2px)}.cite-open .i{width:15px;height:15px;flex:none}
+button.ref{cursor:pointer;text-align:left;text-decoration:underline;text-underline-offset:3px;padding:0}button.ref:hover{color:var(--green)}
+.lib-list{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:7px}
+.lib-list button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 13px;cursor:pointer}.lib-list button:hover{background:#eef5ed;border-color:#8fb195}
+.lib-list b{display:block;font-size:14px;line-height:1.5;overflow-wrap:anywhere}.lib-list small{display:block;color:var(--muted);font-size:12px}
+@media(max-width:800px){.head-tool{margin-left:0}.head-tool span{display:none}.head-tool{padding:7px}.doc-body{padding:7px}.docview{border-radius:14px}}
+
+/* ช่องเอกสารแคบ (iPad, มือถือ): ชื่อขึ้นบรรทัดของตัวเอง ปุ่มอยู่บรรทัดล่าง */
+@container (max-width:640px){.doc-tools{flex-wrap:wrap;padding:8px 10px}.doc-title{flex-basis:100%}.tool{flex:1;justify-content:center}}
+
+.doctab>button:first-child{max-width:220px}
+.tab-add{flex:none;width:36px;display:grid;place-items:center;border:1.5px dashed #b6cbbb;border-radius:12px;color:#245b40;cursor:pointer}
+.tab-add:hover{background:#eef5ed;border-color:#4f8a62}.tab-add svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tab-add.history{margin-left:auto;border-style:solid;border-color:var(--line)}
+.tab-dot{width:9px;height:9px;flex:none;border-radius:50%;background:#d93a2b}
+/* ปุ่มเปิดแชตใหม่และประวัติอยู่ในระยะกดเสมอ แม้แท็บเยอะจนต้องเลื่อน */
+.tab-add{position:sticky;right:44px;background:#fbfcf9;z-index:1;min-height:36px}
+.tab-add.history{right:0;background:#fff;box-shadow:-6px 0 8px #fbfcf9}

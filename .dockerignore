@@ -1,0 +1,13 @@
+# เฉพาะสิ่งที่ต้องใช้รันเว็บเท่านั้นที่เข้าอิมเมจ
+*
+!backend
+!frontend
+**/__pycache__
+**/*.pyc
+**/.env*
+**/.DS_Store
+backend/test_*
+backend/eval_same.py
+backend/_*
+backend/reread_notices.py
+!backend/app

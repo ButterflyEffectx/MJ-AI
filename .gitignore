@@ -1,0 +1,30 @@
+# repository นี้เป็นสาธารณะ จึงใช้วิธี "ไม่เอาอะไรเลย ยกเว้นที่ระบุ"
+# โฟลเดอร์หรือไฟล์ใหม่ที่วางในโครงการจะไม่ขึ้นไปเอง ต้องเพิ่มชื่อที่นี่ก่อน
+/*
+!/.gitignore
+!/.dockerignore
+!/README.md
+!/Dockerfile
+!/docker-compose.yml
+!/render.yaml
+!/backend/
+!/frontend/
+!/docs/
+!/03-build/
+
+# ใน 03-build ขึ้นเฉพาะวิธีรันและตัวอย่างค่า (บันทึกภายในทีมและไฟล์สำรองไม่ขึ้น)
+/03-build/*
+!/03-build/README.txt
+!/03-build/.env.example
+
+# ความลับ ข้อมูลจริง และไฟล์ชั่วคราว ในทุกระดับ
+.env
+.env.*
+!.env.example
+*.sql
+*.docx
+*.pptx
+*.pdf
+__pycache__/
+*.pyc
+.DS_Store
