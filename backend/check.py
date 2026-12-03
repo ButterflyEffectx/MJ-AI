@@ -50,6 +50,7 @@ def embedding():
     return f"{len(embed(['ทดสอบภาษาไทย'], 'query')[0])} มิติ ({config.EMBED_MODEL})"
 
 
-results = [step("PDF", pdfs), step("Postgres + pgvector", database),
-           step(f"LLM ({config.LLM_MODEL})", gemini), step("Embedding", embedding)]
-sys.exit(0 if all(results) else 1)
+if __name__ == "__main__":  # โปรเซสอ่าน PDF โหลดไฟล์นี้ซ้ำ จึงต้องไม่รันตอนถูกโหลด
+    results = [step("PDF", pdfs), step("Postgres + pgvector", database),
+               step(f"LLM ({config.LLM_MODEL})", gemini), step("Embedding", embedding)]
+    sys.exit(0 if all(results) else 1)

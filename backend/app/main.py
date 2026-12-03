@@ -176,7 +176,7 @@ def demo_snapshot(request: Request, x_admin_code: str = Header(default="")):
 
 
 @app.get("/api/health")
-def health():
+async def health():  # ตอบได้แม้เธรดทำงานเต็ม
     return {"ok": True}  # ไม่แตะฐานข้อมูล ใช้ ping กันหลับได้
 
 

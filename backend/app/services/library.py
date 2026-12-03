@@ -1,6 +1,7 @@
 """ไฟล์ต้นฉบับของอาจารย์: ใครเปิดได้ และแปลงเป็นหน้าให้ดูในหน้าเว็บ"""
 import pymupdf
 
+from . import heavy
 from .ingest import _jpeg, detect, free_cache
 
 PAGE_WIDTH = 1500
@@ -53,6 +54,10 @@ def page_count(data: bytes) -> int:
 
 
 def render_page(data: bytes, kind: str, number: int) -> bytes | None:
+    return heavy.run("view", _render_page, data, kind, number)
+
+
+def _render_page(data: bytes, kind: str, number: int) -> bytes | None:
     if kind == "image":
         return _jpeg(pymupdf.Pixmap(data)) if number == 1 else None
     with pymupdf.open(stream=data, filetype="pdf") as pdf:

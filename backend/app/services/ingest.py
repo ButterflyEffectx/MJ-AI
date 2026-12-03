@@ -11,7 +11,7 @@ from xml.etree import ElementTree
 
 import pymupdf
 
-from . import llm
+from . import heavy
 
 log = logging.getLogger("mj.ingest")
 
@@ -138,6 +138,14 @@ def _small(pix: pymupdf.Pixmap) -> bytes:
 
 
 def thumbnail(source: str) -> bytes | None:
+    try:
+        return heavy.run("work", _thumbnail, source)
+    except Exception as exc:
+        log.warning("ทำภาพหน้าแรกไม่ได้: %s", exc)
+        return None
+
+
+def _thumbnail(source: str) -> bytes | None:
     """ภาพหน้าแรกสำหรับแสดงในรายการ ทำไม่ได้คืน None (หน้าเว็บจะแสดงข้อความแทน)
 
     PPTX ใช้ภาพตัวอย่างที่โปรแกรมนำเสนอบันทึกไว้ในไฟล์ ซึ่งบางไฟล์ไม่มี
@@ -163,8 +171,8 @@ def thumbnail(source: str) -> bytes | None:
     return None
 
 
-def extract_chunks(source: str | bytes, progress=lambda text: None) -> list[tuple[int, str]]:
-    """รับ path หรือเนื้อไฟล์ คืน [(เลขหน้าหรือสไลด์, ข้อความ)]"""
+def read_pages(source: str | bytes) -> tuple[dict, list]:
+    """ข้อความรายหน้า และภาพ JPEG ของหน้าที่ต้องให้โมเดลถอดข้อความ"""
     kind = detect(source)
     if kind == "pdf":
         opened = (pymupdf.open(stream=source, filetype="pdf") if isinstance(source, bytes)
@@ -178,6 +186,27 @@ def extract_chunks(source: str | bytes, progress=lambda text: None) -> list[tupl
         texts, pictures = {1: ""}, [(1, _jpeg(pymupdf.Pixmap(source)))]
     else:
         raise ValueError(UNSUPPORTED)
+    return texts, pictures
+
+
+def pdf_deck(data: bytes, max_pages: int, width: int) -> list[dict]:
+    """ข้อความและภาพของทุกหน้า สำหรับรีวิวสไลด์"""
+    pages = []
+    with pymupdf.open(stream=data, filetype="pdf") as pdf:
+        for number, page in enumerate(pdf, start=1):
+            if number > max_pages:
+                break
+            zoom = min(2.0, width / page.rect.width)
+            pages.append({"page": number, "text": page.get_text("text").strip(),
+                          "image": page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)).tobytes("jpeg", jpg_quality=75)})
+            free_cache()
+    return pages
+
+
+def extract_chunks(source: str | bytes, progress=lambda text: None) -> list[tuple[int, str]]:
+    """รับ path หรือเนื้อไฟล์ คืน [(เลขหน้าหรือสไลด์, ข้อความ)]"""
+    from . import llm
+    texts, pictures = heavy.run("work", read_pages, source)
     if pictures:
         progress(f"อ่านข้อความจากภาพ 0/{len(pictures)}")
         with ThreadPoolExecutor(max_workers=4) as pool:

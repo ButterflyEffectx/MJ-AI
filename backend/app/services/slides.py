@@ -4,14 +4,10 @@
 """
 import logging
 import re
-import zipfile
 from concurrent.futures import ThreadPoolExecutor
-from io import BytesIO
-
-import pymupdf
 
 from .. import config, prompts
-from . import ingest, library, llm, quiz
+from . import heavy, ingest, library, llm, quiz
 
 log = logging.getLogger("mj.slides")
 
@@ -36,21 +32,11 @@ def deck(data: bytes) -> tuple[str, list[dict]]:
     """คืน (ชนิด, [{page, text, image}]) ภาพมีเฉพาะ PDF และไฟล์รูป"""
     kind = ingest.detect(data)
     if kind == "pdf":
-        with pymupdf.open(stream=data, filetype="pdf") as pdf:
-            pages = []
-            for number, page in enumerate(pdf, start=1):
-                if number > config.SLIDE_REVIEW_MAX_PAGES:
-                    break
-                zoom = min(2.0, IMAGE_WIDTH / page.rect.width)
-                pages.append({"page": number, "text": page.get_text("text").strip(),
-                              "image": page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)).tobytes("jpeg", jpg_quality=75)})
-                ingest.free_cache()
-            return kind, pages
+        return kind, heavy.run("work", ingest.pdf_deck, data, config.SLIDE_REVIEW_MAX_PAGES, IMAGE_WIDTH)
     if kind == "image":
         return kind, [{"page": 1, "text": "", "image": library.render_page(data, "image", 1)}]
     if kind == "pptx":
-        with zipfile.ZipFile(BytesIO(data)) as z:
-            texts, _ = ingest._pptx_pages(z)
+        texts, _ = heavy.run("work", ingest.read_pages, data)
         return kind, [{"page": n, "text": t, "image": None} for n, t in sorted(texts.items())][:config.SLIDE_REVIEW_MAX_PAGES]
     raise ValueError(ingest.UNSUPPORTED)
 
