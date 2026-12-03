@@ -4,7 +4,7 @@ services:
     name: mj-ai
     runtime: docker
     plan: free
-    region: singapore
+    region: oregon  # ต้องตรงกับภูมิภาคของ Neon (Gemini ปฏิเสธคำขอจาก Render สิงคโปร์)
     healthCheckPath: /api/health
     envVars:
       # กรอกเองในหน้า Render (ไม่เก็บใน repository)
