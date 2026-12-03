@@ -44,6 +44,7 @@ def deck(data: bytes) -> tuple[str, list[dict]]:
                 zoom = min(2.0, IMAGE_WIDTH / page.rect.width)
                 pages.append({"page": number, "text": page.get_text("text").strip(),
                               "image": page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)).tobytes("jpeg", jpg_quality=75)})
+                ingest.free_cache()
             return kind, pages
     if kind == "image":
         return kind, [{"page": 1, "text": "", "image": library.render_page(data, "image", 1)}]

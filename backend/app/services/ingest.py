@@ -64,6 +64,11 @@ def detect(source: str | bytes) -> str | None:
     return None
 
 
+def free_cache() -> None:
+    """MuPDF เก็บรูปที่ถอดแล้วค้างไว้ได้หลายร้อย MB สไลด์ที่เป็นรูปความละเอียดสูงจึงทำเครื่อง 512 MB ล่ม"""
+    pymupdf.TOOLS.store_shrink(100)
+
+
 def _jpeg(pix: pymupdf.Pixmap) -> bytes:
     if pix.colorspace and pix.colorspace.n > 3:
         pix = pymupdf.Pixmap(pymupdf.csRGB, pix)
@@ -82,6 +87,7 @@ def _pdf_pages(pdf) -> tuple[dict, list]:
         if len(text) < SCANNED_TEXT and page.get_images():
             zoom = min(2.0, MAX_IMAGE_SIDE / max(page.rect.width, page.rect.height))
             pictures.append((number, _jpeg(page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)))))
+        free_cache()
     return texts, pictures
 
 
@@ -142,7 +148,9 @@ def thumbnail(source: str) -> bytes | None:
             with pymupdf.open(source) as pdf:
                 page = pdf[0]
                 zoom = THUMB_SIDE / max(page.rect.width, page.rect.height)
-                return _small(page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)))
+                image = _small(page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)))
+            free_cache()
+            return image
         if kind == "image":
             return _small(pymupdf.Pixmap(source))
         if kind == "pptx":

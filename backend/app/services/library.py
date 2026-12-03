@@ -1,7 +1,7 @@
 """ไฟล์ต้นฉบับของอาจารย์: ใครเปิดได้ และแปลงเป็นหน้าให้ดูในหน้าเว็บ"""
 import pymupdf
 
-from .ingest import _jpeg, detect
+from .ingest import _jpeg, detect, free_cache
 
 PAGE_WIDTH = 1500
 MIME = {"pdf": "application/pdf", "image": "image/jpeg",
@@ -60,7 +60,9 @@ def render_page(data: bytes, kind: str, number: int) -> bytes | None:
             return None
         page = pdf[number - 1]
         zoom = min(2.5, PAGE_WIDTH / page.rect.width)
-        return page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)).tobytes("jpeg", jpg_quality=85)
+        image = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom)).tobytes("jpeg", jpg_quality=85)
+    free_cache()
+    return image
 
 
 def text_pages(conn, document_id: int) -> list[dict]:
