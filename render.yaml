@@ -22,7 +22,7 @@ services:
         generateValue: true
       # ขีดจำกัดของเว็บสาธิต
       - key: MAX_UPLOAD_MB
-        value: "15"
+        value: "0"
       - key: STORAGE_LIMIT_MB
         value: "300"
       - key: SLIDE_REVIEW_MAX_PAGES
