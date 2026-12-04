@@ -76,10 +76,17 @@ async function login(username,password){
  slide=0;store.set(result.token);window.MJDocs.reset();await loadMe();closeModal();selectedCourse=null;seenPending=null;pending=0;pollInbox();notes=[];noteMax=null;paintBell();pollNotes();
  const dest=afterLogin&&navs().some(n=>n[0]===afterLogin)?afterLogin:'home';afterLogin='';go(dest)}
 function logout(){slide=0;store.set('');user=null;afterLogin='';selectedCourse=null;window.MJDocs.reset();pending=0;seenPending=null;paintBadge();notes=[];noteMax=null;paintBell();toggleBell(false)}
+// บัญชีสาธิตแยกเป็นกลุ่มตามบทบาท ให้เลือกได้ในแวบเดียว
+const groups={student:['มุมนักศึกษา','ถามพี่ MJ · ทำข้อฝึก · ดูพัฒนาการ','M2 9l10-5 10 5-10 5L2 9zm4 2.500V16c3 2.500 9 2.500 12 0v-4.500M22 9v6'],teacher:['มุมอาจารย์','ตอบคำถาม · ผู้ช่วยสอน · เอกสารวิชา','M4 4h16v11H4zM8 20h8M12 15v5M8 8h8M8 11h5'],admin:['เจ้าหน้าที่','ตอบคำถามทั่วไป','M12 12a4 4 0 100-8 4 4 0 000 8zm-8 9c1-4 4-6 8-6s7 2 8 6']};
+function picker(list){
+ const mark=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
+ const card=u=>{const taught=u.role==='teacher'?publicCourses.filter(c=>c.teacher===u.name).map(c=>c.name):[];
+  return '<button class="acct" data-id="'+safe(u.username)+'"><span class="face" aria-hidden="true">'+safe((u.name.replace(/^อ\./,'').match(/[ก-ฮA-Za-z]/)||['?'])[0])+'</span><span class="who"><b>'+safe(u.name)+'</b><small>'+(taught.length?'สอน '+safe(taught.join(' · ')):roleNames[u.role])+'</small></span><i aria-hidden="true">→</i></button>'};
+ return '<div class="picker">'+['student','teacher','admin'].filter(r=>list.some(u=>u.role===r)).map(r=>'<section class="role-group '+r+'" aria-label="'+groups[r][0]+'"><header><span class="role-icon">'+mark(groups[r][2])+'</span><div><h3>'+groups[r][0]+'</h3><p>'+groups[r][1]+'</p></div></header>'+list.filter(u=>u.role===r).map(card).join('')+'</section>').join('')+'</div>'}
 function accounts(dest='',filter=''){
  afterLogin=dest;
  const list=demoAccounts.filter(u=>!filter||u.role===filter);
- document.querySelector('#modalbody').innerHTML='<h2>เลือกบัญชีสาธิต</h2><p class="muted">ทดลองใช้งานด้วยข้อมูลจำลอง กรุณาอย่าพิมพ์ข้อมูลส่วนตัว</p>'+list.map(u=>'<button class="acct" data-id="'+safe(u.username)+'"><span class="usericon">'+ico('account')+'</span><b>'+safe(u.name)+'</b><small>'+roleNames[u.role]+'</small></button>').join('')+
+ document.querySelector('#modalbody').innerHTML='<h2>เลือกบัญชีสาธิต</h2><p class="muted">กดชื่อเพื่อเข้าดูได้เลย ไม่ต้องใส่รหัสผ่าน · ข้อมูลตัวอย่าง กรุณาอย่าพิมพ์ข้อมูลส่วนตัว</p>'+picker(list)+
  '<details><summary>เข้าด้วยชื่อผู้ใช้และรหัสผ่านเดโม</summary><form class="loginform"><label>ชื่อผู้ใช้<input class="field" required name="username" autocapitalize="none" autocomplete="off" placeholder="student1"></label><label>รหัสผ่าน<input class="field" required type="password" name="password" autocomplete="off"></label><small class="muted">รหัสผ่านทุกบัญชีสาธิต demo1234</small><button class="btn">เข้าสู่ระบบ</button></form></details><div class="loginerror" role="status"></div>'+
  (user?'<button class="textbtn" id="leave">ออกจากบัญชีสาธิต</button>':'');
  const attempt=(name,password)=>login(name,password).catch(e=>{document.querySelector('.loginerror').textContent=e.message});
