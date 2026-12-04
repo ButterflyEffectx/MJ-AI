@@ -126,18 +126,8 @@ function home(){
  if(role()!=='student'){const t=role()==='teacher';return heading('พื้นที่การสอน',t?'สวัสดีครับ '+user.name:user.name)+(t?hero()+'<div class="sectionbar"><h2>ทางลัด</h2></div>':'')+'<div class="actiongrid">'+(t?action('assistant','ผู้ช่วยสอน','ออกข้อสอบ ตรวจร่าง เตรียมคาบ ดูภาพรวมห้อง','assistant'):'')+action('inbox','กล่องคำถาม','เปิดคำถามที่รอคำตอบจากคุณ','inbox')+(t?action('courses','วิชาของฉัน','จัดการเอกสารและคลังถาม–ตอบ','courses')+action('stats','สถิติรายวิชา','จำนวนคำถามของแต่ละวิชา','stats'):'')+'</div>'+(t?'<div class="sectionbar"><h2>รายวิชาที่ดูแล</h2></div>'+courseGrid():'')}
  return heading('พื้นที่การเรียนรู้',user?'สวัสดี '+user.name+' วันนี้อยากทบทวนวิชาไหนครับ?':'ห้องเรียนและผู้ช่วยติวของคุณ')+hero()+'<div class="sectionbar"><h2>'+(user?'วิชาของฉัน':'สำรวจรายวิชา')+'</h2><button class="textbtn" data-go="courses">ดูรายวิชาทั้งหมด</button></div>'+courseGrid()+'<div class="sectionbar"><h2>ทางลัด</h2></div><div class="actiongrid">'+action('chat','ห้องแชต','ถามต่อหรือกลับไปอ่านคำตอบในแชต','chat')+action('guide','วิธีใช้งาน','ดูวิธีถาม เปิดที่มา และติดตามคำตอบ','guide')+'</div>'
 }
-function guide(){return heading('วิธีใช้งาน','ทดลองวงจรการติวด้วยบัญชีสาธิต')+'<button type="button" class="btn" data-welcome>ดูวิดีโอแนะนำ</button>'+'<div class="panel guide">'+[
- ['เริ่มจากคำถามของนักศึกษา','เลือกบัญชีนักศึกษา เปิดแชต เลือกวิชา แล้วถามเรื่องในบทเรียน กดแหล่งอ้างอิงเพื่อเปิดเอกสารหน้านั้น'],
- ['ส่งคำถามที่ต้องให้อาจารย์ยืนยัน','ถามเรื่องที่เอกสารไม่ได้บอก เช่น วันสอบหรือการส่งงาน จากนั้นสลับเป็นบัญชีอาจารย์ของวิชานั้น เปิดกล่องคำถามและพิมพ์คำตอบ'],
- ['ใช้คำตอบจากคลัง','กลับมาที่แชตเพื่ออ่านคำตอบ แล้วลองใช้บัญชีนักศึกษาอีกคนที่ลงวิชาเดียวกันถามเรื่องเดิม คำตอบที่อาจารย์ให้ไว้จะนำมาใช้ได้ทันที'],
- ['ข้อมูลของคุณไปไหน','แชตและผลข้อฝึกรายคนเห็นได้เฉพาะเจ้าของบัญชี อาจารย์เห็นคำถามที่ส่งต่อโดยไม่มีชื่อผู้ถาม และเห็นภาพรวมของห้อง (หัวข้อที่ถูกถามบ่อยและคะแนนเฉลี่ยของข้อฝึก) ซึ่งแสดงเมื่อมีนักศึกษาตั้งแต่สองคนขึ้นไปและไม่ระบุตัวระบบไม่นำข้อมูลไปฝึกโมเดล AI คำถามและเนื้อหาที่เกี่ยวข้องถูกส่งให้บริการ Google Gemini ประมวลผล โดยตัดชื่อบัญชี รหัสนักศึกษา เบอร์โทร อีเมล และเลขบัตรประชาชนที่ตรวจพบออกก่อน คุณลบข้อมูลของตัวเองได้ที่หน้าพัฒนาการของฉัน'],
- ['เปิดเอกสาร แชร์ และดาวน์โหลด','กดแหล่งอ้างอิงใต้คำตอบ หรือปุ่มเอกสารวิชาบนหัวแชต เอกสารจะเปิดเป็นแท็บในหน้าเว็บ ปุ่มแชร์ส่งไฟล์ไป AirDrop หรือแอปจดโน้ตได้บนอุปกรณ์ที่รองรับ ใช้เพื่อการเรียนของตัวเองเท่านั้น'],
- ['ติดตั้งเป็นแอป','คอมพิวเตอร์และ Android: กดปุ่มติดตั้งเป็นแอปที่แถบเมนู หรือไอคอนติดตั้งในช่องที่อยู่ของเบราว์เซอร์ iPhone และ iPad: เปิดด้วย Safari กดแชร์ แล้วเลือกเพิ่มไปยังหน้าจอโฮม อาจารย์เปิดการแจ้งเตือนได้ที่หน้ากล่องคำถาม'],
- ['ผู้ช่วยสอนของอาจารย์','เมนูผู้ช่วยสอนช่วยออกข้อสอบพร้อมเฉลย ตรวจร่างข้อสอบ เตรียมคาบสอน และสรุปภาพรวมห้องเรียน ร่างข้อสอบและไฟล์แนบอยู่ในบทสนทนาของอาจารย์เท่านั้น ภาพรวมไม่ระบุตัวนักศึกษา'],
- ['ข้อมูลในระบบนี้','บัญชี รายวิชา และเอกสารเป็นข้อมูลจำลองเพื่อสาธิต คำตอบสร้างโดย AI และอาจผิดพลาดได้ ตรวจสอบจากแหล่งอ้างอิงเสมอ กรุณาอย่าพิมพ์ข้อมูลส่วนตัว']].map(([a,b],i)=>'<details '+(i===0?'open':'')+'><summary>'+a+'</summary><p>'+b+'</p></details>').join('')+'</div>'}
 function wire(){
  main.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>b.dataset.go==='chat'?requestChat():go(b.dataset.go));main.querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>{if(role()==='teacher'){selectedCourse=+b.dataset.course;go('courses')}else requestChat(+b.dataset.course)});
- const intro=main.querySelector('[data-welcome]');if(intro){intro.style.marginBottom='14px';intro.onclick=()=>window.MJWelcome.show()}
  const heroEl=main.querySelector('.hero');
  if(heroEl){const change=i=>{slide=(i+banners().length)%banners().length;heroEl.outerHTML=hero();wire()};let x=0,y=0;heroEl.ontouchstart=e=>{x=e.touches[0].clientX;y=e.touches[0].clientY};heroEl.ontouchend=e=>{const dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-y))change(slide+(dx<0?1:-1))};heroEl.querySelectorAll('[data-slide]').forEach(b=>b.onclick=()=>{change(+b.dataset.slide);main.querySelector('[data-slide="'+slide+'"]').focus({preventScroll:true})});heroEl.querySelector('[data-start]').onclick=()=>role()==='teacher'?go(teacherSlides[slide].page):requestChat(slide?shownCourses()[0]?.id:null)}
 }
@@ -149,7 +139,8 @@ function render(){if(typeof cleanup==='function')cleanup();cleanup=null;closeSid
  else if(view==='progress'){cleanup=window.progressPage(main,requestChat,user?.id)}
  else if(view==='assistant'&&user&&role()==='teacher'){cleanup=window.studentPage(user,main,null)}
  else if(user&&role()!=='student'&&['inbox','stats','courses'].includes(view)){cleanup=window.staffPage(user,view,main,selectedCourse,loadMe);selectedCourse=null}
- else{main.innerHTML=view==='home'?home():view==='guide'?guide():heading(user?'วิชาของฉัน':'รายวิชาสาธิต','เลือกวิชาเพื่อเริ่มบทสนทนา')+courseGrid();wire()}
+ else if(view==='guide'){cleanup=window.guidePage(main,{user,head:heading('วิธีใช้งาน','ดูเป็นภาพทีละเรื่อง แล้วกดไปลองของจริงได้เลย'),go,accounts})}
+ else{main.innerHTML=view==='home'?home():heading(user?'วิชาของฉัน':'รายวิชาสาธิต','เลือกวิชาเพื่อเริ่มบทสนทนา')+courseGrid();wire()}
  paintBadge();paintBell();toggleBell(false);
  window.scrollTo(0,0)
 }
