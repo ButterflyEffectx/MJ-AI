@@ -1,4 +1,4 @@
-"""นักศึกษาแนบรูปหรือไฟล์วิธีทำ ให้พี่ MJ ตรวจสมการ วิธีคิด และคำตอบ
+"""นักศึกษาแนบรูปหรือไฟล์มาถาม เช่น โจทย์ วิธีทำ แผนภาพ สไลด์ หรือภาพหน้าจอ
 
 ไฟล์ไม่ถูกเก็บ เก็บเฉพาะภาพย่อไว้แสดงในแชตของเจ้าของ
 """
@@ -6,16 +6,17 @@ import base64
 import logging
 
 from .. import persona, prompts
-from . import chats, heavy, ingest, llm, pipeline, privacy
+from . import chats, heavy, ingest, llm, pipeline, plain_math, privacy
 
 log = logging.getLogger("mj.work")
 
 MAX_PAGES = 4
 MAX_MB = 15
 HISTORY = 6
-VERDICTS = ["ถูกต้อง", "มีจุดต้องแก้", "ยังไม่ได้ทำ", "อ่านไม่ได้", "ไม่ใช่งานเรียน"]
+# สองค่าแรกใช้เมื่อน้องมีคำตอบของตัวเองให้ตรวจ หน้าเว็บแสดงป้ายเฉพาะสองค่านี้
+VERDICTS = ["ถูกต้อง", "มีจุดต้องแก้", "ยังไม่ได้ทำ", "ถามเรื่องอื่น", "อ่านไม่ได้", "ไม่เกี่ยวกับการเรียน"]
 SCHEMA = llm.obj({"verdict": {"type": "string", "enum": VERDICTS}, "answer": {"type": "string"}})
-DEFAULT_QUESTION = "ช่วยตรวจวิธีทำและคำตอบให้หน่อยครับ"
+DEFAULT_QUESTION = "ช่วยดูไฟล์นี้ให้หน่อยครับ"
 
 
 def read(path: str) -> dict:
@@ -50,11 +51,11 @@ def check(conn, student: dict, file: dict, name: str, question: str, course_id: 
     try:
         result = llm.ask_json(prompts.CHECK_WORK, prompt, SCHEMA, max_tokens=12_000,
                               images=file["images"] or None, timeout=150, thinking="medium")
-        answer, meta = result["answer"], {"source": "check", "verdict": result["verdict"]}
+        answer, meta = plain_math.clean(result["answer"]), {"source": "check", "verdict": result["verdict"]}
         if file["total"] > MAX_PAGES:
-            answer += f"\n\n> พี่ตรวจให้ {MAX_PAGES} หน้าแรกจากทั้งหมด {file['total']} หน้านะครับ"
+            answer += f"\n\n> พี่ดูให้ {MAX_PAGES} หน้าแรกจากทั้งหมด {file['total']} หน้านะครับ"
     except (llm.LLMUnavailable, llm.LLMBadOutput) as exc:
-        log.error("ตรวจงานไม่สำเร็จ: %s", exc)
+        log.error("ดูไฟล์แนบไม่สำเร็จ: %s", exc)
         answer, meta = persona.UNAVAILABLE, {"source": "error"}
     reply_id = pipeline._save(conn, student["id"], "assistant", answer, course["id"] if course else None,
                               meta, conversation_id)

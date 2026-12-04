@@ -6,7 +6,7 @@ from psycopg.types.json import Jsonb
 
 from .. import config, persona, prompts
 from ..db import vec
-from . import chats, decide, links, llm, privacy, quiz
+from . import chats, decide, links, llm, plain_math, privacy, quiz
 from .embed import EmbedUnavailable, embed
 
 log = logging.getLogger("mj.pipeline")
@@ -414,6 +414,7 @@ def chat(conn, student: dict, question: str, course_hint: int | None = None,
         # แชตของเจ้าของเก็บข้อความเดิม ส่วนที่ส่งให้ AI และอาจารย์ตัดข้อมูลระบุตัวออกแล้ว
         safe = privacy.redact(question, student["name"])
         answer, course_id, meta = _decide(conn, student, safe, courses, message_id, course_hint, conversation_id)
+        answer = plain_math.clean(answer)
     except (llm.LLMUnavailable, llm.LLMBadOutput, EmbedUnavailable) as exc:
         log.error("pipeline ล้มเหลว: %s", exc)
         answer, course_id, meta = persona.UNAVAILABLE, None, {"source": "error", "detail": str(exc)}

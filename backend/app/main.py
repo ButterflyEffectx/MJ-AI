@@ -608,7 +608,7 @@ def chat(body: Question, tasks: BackgroundTasks, user: dict = Depends(student)):
 @app.post("/api/chat/files")
 def chat_file(file: UploadFile, question: str = Form("", max_length=1500), course_id: int | None = Form(None),
               conversation_id: int | None = Form(None), user: dict = Depends(student)):
-    """นักศึกษาแนบวิธีทำให้ตรวจ ไฟล์ใช้แล้วลบทันที"""
+    """นักศึกษาแนบรูปหรือไฟล์มาถาม ไฟล์ใช้แล้วลบทันที"""
     guard.spend(user["id"], 3)
     with db.connect() as conn:
         _check_conversation(conn, user, conversation_id)
@@ -623,7 +623,7 @@ def chat_file(file: UploadFile, question: str = Form("", max_length=1500), cours
         try:
             content = work.read(path)
         except (ValueError, RuntimeError) as exc:
-            log.error("อ่านไฟล์วิธีทำไม่ได้: %s", exc)
+            log.error("อ่านไฟล์แนบของนักศึกษาไม่ได้: %s", exc)
             raise HTTPException(422, "อ่านไฟล์ไม่สำเร็จ ลองถ่ายหรือบันทึกไฟล์ใหม่")
     finally:
         os.unlink(path)

@@ -64,7 +64,7 @@
       general: ['spark', 'ความรู้ทั่วไป'], out_of_scope: ['alert', 'นอกรายวิชาที่ลงทะเบียน'], clarify: ['chat', 'พี่ MJ ขอถามกลับ'],
       smalltalk: ['chat', 'พี่ MJ'], error: ['alert', 'ระบบขัดข้อง'], quiz_setup: ['quiz', 'ข้อฝึกจากเอกสาร'], quiz_result: ['spark', 'ผลการฝึก'],
       ta_slides: ['doc', 'รีวิวสไลด์'], ta_pick: ['doc', 'ผู้ช่วยสอน'], ta_exam: ['quiz', 'ร่างข้อสอบ'], ta_review: ['check', 'ผลตรวจร่าง'], ta_overview: ['spark', 'ภาพรวมห้องเรียน'], ta_answer: ['chat', 'ผู้ช่วยสอน'], ta_file: ['doc', 'ไฟล์ส่วนตัว'], ta_note: ['chat', 'ผู้ช่วยสอน'],
-      check: ['check', 'ตรวจวิธีทำ' + (m.meta?.verdict ? ' · ' + m.meta.verdict : '')],
+      check: ['check', ['ถูกต้อง', 'มีจุดต้องแก้'].includes(m.meta?.verdict) ? 'ตรวจคำตอบ · ' + m.meta.verdict : 'ดูจากไฟล์ที่แนบ'],
     }[m.meta?.source] || ['chat', 'พี่ MJ'];
     return '<small class="tag">' + icon(name) + '<span>' + esc(text) + '</span></small>';
   }
@@ -97,7 +97,7 @@
       '<button type="button" class="jump" hidden aria-label="เลื่อนลงข้อความล่าสุด">' + icon('down') + '</button>' +
       '<footer class="chat-foot"><div class="suggestions"></div>' + (staff ? '' : '<div class="picked-file" hidden></div>') + '<form class="composer">' +
       (staff ? '<label class="attach" title="แนบร่างข้อสอบให้ตรวจ (นักศึกษาไม่เห็น)">' + icon('clip') + '<input type="file" aria-label="แนบร่างข้อสอบให้ตรวจ" accept=".pdf,.pptx,.jpg,.jpeg,.png"></label>'
-        : '<label class="attach" title="แนบรูปหรือไฟล์วิธีทำให้พี่ตรวจ">' + icon('clip') + '<input type="file" aria-label="แนบรูปหรือไฟล์วิธีทำให้พี่ตรวจ" accept="image/jpeg,image/png,.jpg,.jpeg,.png,.pdf,.pptx"></label>') +
+        : '<label class="attach" title="แนบรูปหรือไฟล์ให้พี่ MJ ดู">' + icon('clip') + '<input type="file" aria-label="แนบรูปหรือไฟล์ให้พี่ MJ ดู" accept="image/jpeg,image/png,.jpg,.jpeg,.png,.pdf,.pptx"></label>') +
       '<textarea aria-label="คำถามของคุณ" required rows="1" maxlength="1500" placeholder="' + (staff ? 'สั่งงานผู้ช่วยสอน…' : 'ถามพี่ MJ…') + '"></textarea>' +
       '<button class="send" aria-label="ส่งข้อความ">' + icon('send') + '</button></form><p class="hint">' + (staff ? 'AI อาจผิดได้ อาจารย์ตรวจก่อนใช้จริง · ร่างข้อสอบและไฟล์แนบในห้องนี้ นักศึกษาไม่เห็น' : 'พี่ MJ เป็น AI อาจตอบผิดได้ ตรวจสอบจากแหล่งอ้างอิง · Enter เพื่อส่ง, Shift+Enter ขึ้นบรรทัดใหม่') + '</p></footer>';
     work.append(chatbox);
@@ -140,7 +140,7 @@
 
     const attached = (src, name) => '<figure class="attached">' + (src && src.startsWith('data:image/') ? '<img src="' + esc(src) + '" alt="ภาพที่แนบ">' : '') + '<figcaption>' + icon('clip') + esc(name || '') + '</figcaption></figure>';
 
-    // ไฟล์วิธีทำที่รอส่ง (เฉพาะนักศึกษา)
+    // ไฟล์ที่รอส่ง (เฉพาะนักศึกษา)
     let draft = null;
     function pickFile(file) {
       if (staff || !file) return;
@@ -151,9 +151,9 @@
       const box = $('.picked-file');
       box.hidden = false;
       box.innerHTML = (draft.url ? '<img src="' + draft.url + '" alt="">' : '<span class="kind">' + icon('doc') + '</span>') +
-        '<div><b>' + esc(file.name) + '</b><small>พิมพ์เพิ่มได้ เช่น “ตรวจข้อ 2 ให้หน่อย” · อย่าถ่ายติดชื่อหรือรหัสนักศึกษา</small></div><button type="button" aria-label="เอาไฟล์ออก">×</button>';
+        '<div><b>' + esc(file.name) + '</b><small>พิมพ์บอกได้ว่าอยากให้ช่วยอะไร · อย่าถ่ายติดชื่อหรือรหัสนักศึกษา</small></div><button type="button" aria-label="เอาไฟล์ออก">×</button>';
       box.querySelector('button').onclick = () => { dropFile(); grow(); };
-      input.placeholder = 'ให้พี่ช่วยตรวจอะไรดี (ไม่พิมพ์ก็ได้)';
+      input.placeholder = 'อยากให้พี่ช่วยอะไรกับไฟล์นี้ (ไม่พิมพ์ก็ได้)';
       grow(); input.focus({ preventScroll: true });
     }
     function dropFile() {
@@ -406,7 +406,7 @@
 
     async function send(text, documentId, withFile) {
       const attachment = withFile ? draft : null;
-      const question = text.trim() || (attachment ? 'ช่วยตรวจวิธีทำและคำตอบให้หน่อยครับ' : '');
+      const question = text.trim() || (attachment ? 'ช่วยดูไฟล์นี้ให้หน่อยครับ' : '');
       if (!question || pending) return;
       busy(true);
       firstLoad = false;
@@ -414,7 +414,7 @@
       $('.welcome')?.remove();
       bubble('me temp', (attachment ? attached('', attachment.file.name) : '') + '<p class="plain">' + esc(question) + '</p>');
       if (attachment) { $('.picked-file').hidden = true; if (attachment.url) log.lastElementChild.querySelector('figure').insertAdjacentHTML('afterbegin', '<img src="' + attachment.url + '" alt="ภาพที่แนบ">'); }
-      const thinking = bubble('bot temp thinking', pose('think', 'think-pose') + '<div><p role="status">' + (staff ? 'ผมกำลังทำให้ครับ รีวิวสไลด์หรือข้อสอบชุดใหญ่ใช้เวลาหนึ่งถึงสองนาที' : attachment ? 'พี่กำลังอ่านวิธีทำและคิดตาม ขอเวลาแป๊บนึงนะ' : 'พี่ MJ กำลังคิดคำตอบ') + '</p><span class="typing"><i></i><i></i><i></i></span></div>');
+      const thinking = bubble('bot temp thinking', pose('think', 'think-pose') + '<div><p role="status">' + (staff ? 'ผมกำลังทำให้ครับ รีวิวสไลด์หรือข้อสอบชุดใหญ่ใช้เวลาหนึ่งถึงสองนาที' : attachment ? 'พี่กำลังดูไฟล์ที่แนบ ขอเวลาแป๊บนึงนะ' : 'พี่ MJ กำลังคิดคำตอบ') + '</p><span class="typing"><i></i><i></i><i></i></span></div>');
       bottom();
       try {
         const conversation = await hooks.conversation();
@@ -527,7 +527,7 @@
       '<div class="chat-page">' +
       '<aside class="courses-panel" aria-label="รายวิชา"><h2>' + (me.role === 'teacher' ? 'วิชาที่สอน' : 'วิชาของฉัน') + '</h2><div class="course-list">' +
       me.courses.map(c => '<button type="button" class="course-item" data-id="' + c.id + '"><span class="dot c' + (c.id % 4) + '"></span><span><b>' + esc(c.name) + '</b><small>' + esc(c.code) + '</small></span></button>').join('') +
-      '</div><div class="panel-tip">' + pose('teach', 'tip-pose') + '<p>' + (me.role === 'teacher' ? 'ลองพิมพ์ “ออกข้อสอบ 20 ข้อ บท 1-3” หรือแนบร่างข้อสอบให้ตรวจ' : 'ถามเรื่องเรียน พิมพ์ “ติวกลางภาค” เพื่อทำข้อฝึก หรือแนบรูปวิธีทำให้ตรวจ') + '</p></div></aside>' +
+      '</div><div class="panel-tip">' + pose('teach', 'tip-pose') + '<p>' + (me.role === 'teacher' ? 'ลองพิมพ์ “ออกข้อสอบ 20 ข้อ บท 1-3” หรือแนบร่างข้อสอบให้ตรวจ' : 'ถามเรื่องเรียน พิมพ์ “ติวกลางภาค” เพื่อทำข้อฝึก หรือแนบรูปและไฟล์มาถามได้') + '</p></div></aside>' +
       '<div class="work"></div></div>';
 
     const work = root.querySelector('.work'), views = new Map();

@@ -76,6 +76,11 @@ right = sheet("Problem: A car starts from rest, a = 2 m/s^2, t = 5 s.", "Find th
               "s = u t + (1/2) a t^2", "s = 0 + 0.5 x 2 x 25", "s = 25 m")
 body = student.post("/chat/files", data=form | {"question": ""}, files={"file": ("work2.png", right, "image/png")}).json()
 check("ข้อที่ทำถูก บอกว่าถูก", body["meta"].get("verdict") == "ถูกต้อง", str(body["meta"].get("verdict")))
+diagram = sheet("Block diagram", "[Sensor] -> [ADC] -> [Microcontroller] -> [LED]")
+body = student.post("/chat/files", data=form | {"question": "ในภาพนี้ ADC ทำหน้าที่อะไรครับ"},
+                    files={"file": ("diagram.png", diagram, "image/png")}).json()
+check("รูปอื่นที่ไม่ใช่วิธีทำ อธิบายได้", body["meta"].get("verdict") == "ถามเรื่องอื่น" and "ดิจิทัล" in body["answer"],
+      f"{body['meta'].get('verdict')} {body['answer'][:90]!r}")
 check("ไฟล์ชนิดอื่นถูกปฏิเสธ",
       student.post("/chat/files", data=form, files={"file": ("a.png", b"not an image", "image/png")}).status_code == 415)
 check("อาจารย์ใช้ช่องตรวจงานของนักศึกษาไม่ได้",
