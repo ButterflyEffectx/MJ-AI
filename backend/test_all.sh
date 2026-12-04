@@ -16,7 +16,7 @@ python seed.py
 uvicorn app.main:app --port 8000 --log-level warning > /tmp/server.log 2>&1 &
 sleep 3
 failed=0
-for t in run_tests.py test_policy.py test_freshness.py test_quiz.py test_api.py test_links.py test_files.py test_notice.py test_viewer.py test_chats.py test_assistant.py test_slides.py test_deploy.py test_work.py; do
+for t in run_tests.py test_policy.py test_freshness.py test_quiz.py test_api.py test_links.py test_files.py test_notice.py test_viewer.py test_chats.py test_assistant.py test_slides.py test_deploy.py test_work.py test_plain_math.py; do
   echo "===== $t"
   python "$t" > /tmp/out.log 2>&1 || failed=1
   grep -E "ไม่ผ่าน|พลาด|ผ่าน [0-9]+/|Traceback|Error" /tmp/out.log || true
