@@ -14,7 +14,8 @@ self.addEventListener('activate', event => {
 // ขอของใหม่ก่อนเสมอ ใช้สำเนาเฉพาะตอนต่อเครือข่ายไม่ได้
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
-  if (event.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
+  if (event.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')
+      || url.pathname.endsWith('.mp4') || event.request.headers.has('range')) return;  // วิดีโอปล่อยให้เบราว์เซอร์จัดการเอง
   event.respondWith(fetch(event.request).then(response => {
     if (response.ok) { const copy = response.clone(); event.waitUntil(caches.open(CACHE).then(c => c.put(event.request, copy))); }
     return response;
