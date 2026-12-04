@@ -9,18 +9,19 @@ import shutil
 import tempfile
 import time
 from contextlib import asynccontextmanager
+from datetime import datetime, timedelta, timezone
 from urllib.parse import quote, unquote
 
-from fastapi import BackgroundTasks, Depends, FastAPI, Header, HTTPException, Request, UploadFile
+from fastapi import BackgroundTasks, Depends, FastAPI, Form, Header, HTTPException, Request, UploadFile
 from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
 from . import auth, config, db, guard, persona
-from .services import assistant, chats, demo, library, llm, links, pipeline, progress, push, quiz, scope
+from .services import assistant, chats, demo, library, llm, links, pipeline, progress, push, quiz, scope, work
 from .services.embed import embed
-from .services.ingest import UNSUPPORTED, detect, extract_chunks, thumbnail
+from .services.ingest import UNSUPPORTED, detect, extract_chunks, split_text, thumbnail
 from .services.outline import read_outline
 
 logging.basicConfig(level=logging.WARNING, format="%(asctime)s %(name)s %(message)s")
@@ -101,6 +102,11 @@ class Answer(BaseModel):
 class NewCourse(BaseModel):
     code: str = Field(max_length=24)
     name: str = Field(min_length=1, max_length=100)
+
+
+class Note(BaseModel):
+    title: str = Field(min_length=1, max_length=80)
+    text: str = Field(min_length=3, max_length=3000)
 
 
 class QuizRequest(BaseModel):
@@ -354,6 +360,43 @@ def upload_document(course_id: int, file: UploadFile, tasks: BackgroundTasks, us
     return row
 
 
+def _resolve_scope(course_id: int) -> None:
+    try:
+        with db.connect() as conn:
+            scope.resolve(conn, course_id)
+    except Exception as exc:
+        log.error("จับขอบเขตสอบ course=%s ล้มเหลว: %s", course_id, exc)
+
+
+@app.post("/api/courses/{course_id}/notes", status_code=201)
+def add_note(course_id: int, body: Note, tasks: BackgroundTasks, user: dict = Depends(teacher)):
+    """โน้ตสั้นของอาจารย์ ใช้ตอบได้ทันทีเหมือนประกาศ (ไม่นับเป็นบทเรียน)"""
+    title, text = body.title.strip(), body.text.strip()
+    if not title or len(text) < 3:
+        raise HTTPException(422, "กรุณาใส่หัวข้อและข้อความ")
+    guard.spend(user["id"], 2)
+    with db.connect() as conn:
+        _owned_course(conn, course_id, user)
+    now = datetime.now(timezone(timedelta(hours=7)))
+    today = f"{now:%d/%m}/{now.year + 543}"
+    chunks = split_text(f"ประกาศจากอาจารย์ (บันทึกเมื่อ {today}) เรื่อง {title}\n{text}")
+    try:
+        vectors = embed(chunks, "document")
+    except Exception as exc:
+        log.error("ทำดัชนีโน้ตไม่ได้: %s", exc)
+        raise HTTPException(503, "บันทึกโน้ตไม่สำเร็จ ลองใหม่อีกครั้ง")
+    with db.connect() as conn, conn.transaction():
+        row = conn.execute(
+            "INSERT INTO documents (course_id, title, filename, source, status, outline) "
+            "VALUES (%s,%s,'note.txt','note','ready',%s) RETURNING id, title",
+            (course_id, title, Jsonb({"kind": "notice", "chapters": [], "exams": []}))).fetchone()
+        for content, vector in zip(chunks, vectors):
+            conn.execute("INSERT INTO chunks (document_id, course_id, page, content, embedding) VALUES (%s,%s,1,%s,%s::vector)",
+                         (row["id"], course_id, content, db.vec(vector)))
+    tasks.add_task(_resolve_scope, course_id)  # ถ้าโน้ตบอกบทที่ออกสอบ จับคู่กับบทเรียน
+    return row
+
+
 @app.get("/api/courses/{course_id}/documents")
 def documents(course_id: int, user: dict = Depends(teacher)):
     with db.connect() as conn:
@@ -560,6 +603,33 @@ def chat(body: Question, tasks: BackgroundTasks, user: dict = Depends(student)):
         tasks.add_task(_notify_staff, escalation_id)
     result["meta"].pop("detail", None)  # ไม่ส่งรายละเอียด error ภายในออกไป
     return result
+
+
+@app.post("/api/chat/files")
+def chat_file(file: UploadFile, question: str = Form("", max_length=1500), course_id: int | None = Form(None),
+              conversation_id: int | None = Form(None), user: dict = Depends(student)):
+    """นักศึกษาแนบวิธีทำให้ตรวจ ไฟล์ใช้แล้วลบทันที"""
+    guard.spend(user["id"], 3)
+    with db.connect() as conn:
+        _check_conversation(conn, user, conversation_id)
+    with tempfile.NamedTemporaryFile(delete=False, prefix="mj-work-") as target:
+        shutil.copyfileobj(file.file, target, 1024 * 1024)
+        path = target.name
+    try:
+        if os.path.getsize(path) > work.MAX_MB * 1024 * 1024:
+            raise HTTPException(413, f"ไฟล์ใหญ่เกิน {work.MAX_MB} MB")
+        if not detect(path):
+            raise HTTPException(415, UNSUPPORTED)
+        try:
+            content = work.read(path)
+        except (ValueError, RuntimeError) as exc:
+            log.error("อ่านไฟล์วิธีทำไม่ได้: %s", exc)
+            raise HTTPException(422, "อ่านไฟล์ไม่สำเร็จ ลองถ่ายหรือบันทึกไฟล์ใหม่")
+    finally:
+        os.unlink(path)
+    name = (file.filename or "งานของฉัน").replace("\\", "/").split("/")[-1][:150]
+    with db.connect() as conn:
+        return work.check(conn, user, content, name, question, course_id, conversation_id)
 
 
 @app.get("/api/chat/messages")

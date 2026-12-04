@@ -64,6 +64,7 @@
       general: ['spark', 'ความรู้ทั่วไป'], out_of_scope: ['alert', 'นอกรายวิชาที่ลงทะเบียน'], clarify: ['chat', 'พี่ MJ ขอถามกลับ'],
       smalltalk: ['chat', 'พี่ MJ'], error: ['alert', 'ระบบขัดข้อง'], quiz_setup: ['quiz', 'ข้อฝึกจากเอกสาร'], quiz_result: ['spark', 'ผลการฝึก'],
       ta_slides: ['doc', 'รีวิวสไลด์'], ta_pick: ['doc', 'ผู้ช่วยสอน'], ta_exam: ['quiz', 'ร่างข้อสอบ'], ta_review: ['check', 'ผลตรวจร่าง'], ta_overview: ['spark', 'ภาพรวมห้องเรียน'], ta_answer: ['chat', 'ผู้ช่วยสอน'], ta_file: ['doc', 'ไฟล์ส่วนตัว'], ta_note: ['chat', 'ผู้ช่วยสอน'],
+      check: ['check', 'ตรวจวิธีทำ' + (m.meta?.verdict ? ' · ' + m.meta.verdict : '')],
     }[m.meta?.source] || ['chat', 'พี่ MJ'];
     return '<small class="tag">' + icon(name) + '<span>' + esc(text) + '</span></small>';
   }
@@ -94,8 +95,9 @@
       '<span class="course-badge"></span><button type="button" class="head-tool" aria-label="เอกสารของวิชา">' + icon('doc') + '<span>เอกสารวิชา</span></button></header>' +
       '<div class="log" role="log" aria-label="บทสนทนากับพี่ MJ"><div class="welcome">' + pose('hero', 'welcome-pose') + '<h2>' + esc(staff ? me.assistant_greeting : me.greeting) + '</h2><p>' + (staff ? 'เลือกวิชาทางซ้าย แล้วเลือกงานด้านล่าง หรือพิมพ์สิ่งที่ต้องการ' : 'เลือกคำถามด้านล่าง หรือพิมพ์คำถามของคุณเอง') + '</p></div></div>' +
       '<button type="button" class="jump" hidden aria-label="เลื่อนลงข้อความล่าสุด">' + icon('down') + '</button>' +
-      '<footer class="chat-foot"><div class="suggestions"></div><form class="composer">' +
-      (staff ? '<label class="attach" title="แนบร่างข้อสอบให้ตรวจ (นักศึกษาไม่เห็น)">' + icon('clip') + '<input type="file" aria-label="แนบร่างข้อสอบให้ตรวจ" accept=".pdf,.pptx,.jpg,.jpeg,.png"></label>' : '') +
+      '<footer class="chat-foot"><div class="suggestions"></div>' + (staff ? '' : '<div class="picked-file" hidden></div>') + '<form class="composer">' +
+      (staff ? '<label class="attach" title="แนบร่างข้อสอบให้ตรวจ (นักศึกษาไม่เห็น)">' + icon('clip') + '<input type="file" aria-label="แนบร่างข้อสอบให้ตรวจ" accept=".pdf,.pptx,.jpg,.jpeg,.png"></label>'
+        : '<label class="attach" title="แนบรูปหรือไฟล์วิธีทำให้พี่ตรวจ">' + icon('clip') + '<input type="file" aria-label="แนบรูปหรือไฟล์วิธีทำให้พี่ตรวจ" accept="image/jpeg,image/png,.jpg,.jpeg,.png,.pdf,.pptx"></label>') +
       '<textarea aria-label="คำถามของคุณ" required rows="1" maxlength="1500" placeholder="' + (staff ? 'สั่งงานผู้ช่วยสอน…' : 'ถามพี่ MJ…') + '"></textarea>' +
       '<button class="send" aria-label="ส่งข้อความ">' + icon('send') + '</button></form><p class="hint">' + (staff ? 'AI อาจผิดได้ อาจารย์ตรวจก่อนใช้จริง · ร่างข้อสอบและไฟล์แนบในห้องนี้ นักศึกษาไม่เห็น' : 'พี่ MJ เป็น AI อาจตอบผิดได้ ตรวจสอบจากแหล่งอ้างอิง · Enter เพื่อส่ง, Shift+Enter ขึ้นบรรทัดใหม่') + '</p></footer>';
     work.append(chatbox);
@@ -136,10 +138,45 @@
       return b;
     };
 
+    const attached = (src, name) => '<figure class="attached">' + (src && src.startsWith('data:image/') ? '<img src="' + esc(src) + '" alt="ภาพที่แนบ">' : '') + '<figcaption>' + icon('clip') + esc(name || '') + '</figcaption></figure>';
+
+    // ไฟล์วิธีทำที่รอส่ง (เฉพาะนักศึกษา)
+    let draft = null;
+    function pickFile(file) {
+      if (staff || !file) return;
+      if (!/\.(jpe?g|png|pdf|pptx)$/i.test(file.name) && !/^image\/(jpeg|png)$/.test(file.type)) { note('รองรับรูป JPG, PNG และไฟล์ PDF, PPTX'); return; }
+      if (file.size > 15 * 1048576) { note('ไฟล์ใหญ่เกิน 15 MB'); return; }
+      dropFile();
+      draft = { file, url: /^image\//.test(file.type) ? URL.createObjectURL(file) : '' };
+      const box = $('.picked-file');
+      box.hidden = false;
+      box.innerHTML = (draft.url ? '<img src="' + draft.url + '" alt="">' : '<span class="kind">' + icon('doc') + '</span>') +
+        '<div><b>' + esc(file.name) + '</b><small>พิมพ์เพิ่มได้ เช่น “ตรวจข้อ 2 ให้หน่อย” · อย่าถ่ายติดชื่อหรือรหัสนักศึกษา</small></div><button type="button" aria-label="เอาไฟล์ออก">×</button>';
+      box.querySelector('button').onclick = () => { dropFile(); grow(); };
+      input.placeholder = 'ให้พี่ช่วยตรวจอะไรดี (ไม่พิมพ์ก็ได้)';
+      grow(); input.focus({ preventScroll: true });
+    }
+    function dropFile() {
+      if (!draft) return;
+      draft = null;
+      const box = $('.picked-file');
+      box.hidden = true; box.innerHTML = '';
+      input.placeholder = 'ถามพี่ MJ…';
+    }
+    function note(text) {
+      $('.welcome')?.remove();
+      bubble('bot temp', '<small class="tag">' + icon('alert') + '<span>แนบไม่ได้</span></small><p class="plain">' + esc(text) + '</p>');
+      bottom();
+    }
+
     function add(m) {
       $('.welcome')?.remove();
       const meta = m.meta || {};
-      if (m.role === 'user') { lastQuestion = m.content; bubble('me', '<p class="plain">' + esc(m.content) + '</p>'); return; }
+      if (m.role === 'user') {
+        lastQuestion = m.content;
+        bubble('me', (meta.source === 'attachment' ? attached(meta.thumb, meta.name) : '') + '<p class="plain">' + esc(m.content) + '</p>');
+        return;
+      }
       if (m.role === 'teacher') {
         answered.add(meta.escalation_id);
         const subject = me.courses.find(c => c.id === m.course_id)?.name;
@@ -367,26 +404,37 @@
       chips.querySelectorAll('button').forEach(b => { b.disabled = value; });
     }
 
-    async function send(text, documentId) {
-      const question = text.trim();
+    async function send(text, documentId, withFile) {
+      const attachment = withFile ? draft : null;
+      const question = text.trim() || (attachment ? 'ช่วยตรวจวิธีทำและคำตอบให้หน่อยครับ' : '');
       if (!question || pending) return;
       busy(true);
       firstLoad = false;
       input.value = ''; grow();
       $('.welcome')?.remove();
-      bubble('me temp', '<p class="plain">' + esc(question) + '</p>');
-      const thinking = bubble('bot temp thinking', pose('think', 'think-pose') + '<div><p role="status">' + (staff ? 'ผมกำลังทำให้ครับ รีวิวสไลด์หรือข้อสอบชุดใหญ่ใช้เวลาหนึ่งถึงสองนาที' : 'พี่ MJ กำลังคิดคำตอบ') + '</p><span class="typing"><i></i><i></i><i></i></span></div>');
+      bubble('me temp', (attachment ? attached('', attachment.file.name) : '') + '<p class="plain">' + esc(question) + '</p>');
+      if (attachment) { $('.picked-file').hidden = true; if (attachment.url) log.lastElementChild.querySelector('figure').insertAdjacentHTML('afterbegin', '<img src="' + attachment.url + '" alt="ภาพที่แนบ">'); }
+      const thinking = bubble('bot temp thinking', pose('think', 'think-pose') + '<div><p role="status">' + (staff ? 'ผมกำลังทำให้ครับ รีวิวสไลด์หรือข้อสอบชุดใหญ่ใช้เวลาหนึ่งถึงสองนาที' : attachment ? 'พี่กำลังอ่านวิธีทำและคิดตาม ขอเวลาแป๊บนึงนะ' : 'พี่ MJ กำลังคิดคำตอบ') + '</p><span class="typing"><i></i><i></i><i></i></span></div>');
       bottom();
       try {
         const conversation = await hooks.conversation();
-        await api(staff ? '/ta/chat' : '/chat', { method: 'POST', body: { question, course_id: course?.id ?? null, conversation_id: conversation, document_id: documentId ?? null } });
+        if (attachment) {
+          const body = new FormData();
+          body.append('file', attachment.file);
+          body.append('question', question);
+          if (course) body.append('course_id', course.id);
+          body.append('conversation_id', conversation);
+          await api('/chat/files', { method: 'POST', body });
+          dropFile();
+        } else await api(staff ? '/ta/chat' : '/chat', { method: 'POST', body: { question, course_id: course?.id ?? null, conversation_id: conversation, document_id: documentId ?? null } });
         hooks.changed();
         loading = false;
         await load();
       } catch (error) {
         thinking.innerHTML = '<div><small class="tag">' + icon('alert') + '<span>ส่งไม่สำเร็จ</span></small><p class="plain">' + esc(error.message) + '</p></div>';
         thinking.closest('.row').classList.remove('temp');
-        input.value = question; grow();
+        if (attachment) $('.picked-file').hidden = false;
+        input.value = text.trim(); grow();
       } finally {
         if (alive) { busy(false); input.focus({ preventScroll: true }); }
       }
@@ -407,10 +455,18 @@
       });
     }
 
-    const grow = () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 140) + 'px'; sendButton.classList.toggle('ready', !!input.value.trim()); };
+    const grow = () => { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 140) + 'px'; sendButton.classList.toggle('ready', !!input.value.trim() || !!draft); input.required = !draft; };
     $('.topic').onchange = e => pick(e.target.value);
     input.oninput = grow;
-    form.onsubmit = e => { e.preventDefault(); send(input.value); };
+    form.onsubmit = e => { e.preventDefault(); send(input.value, undefined, true); };
+    if (!staff) {
+      const chooser = $('.attach input');
+      chooser.onchange = () => { pickFile(chooser.files[0]); chooser.value = ''; };
+      // วางภาพจากคลิปบอร์ด หรือลากไฟล์มาวางในแชตได้
+      input.onpaste = e => { const file = [...(e.clipboardData?.files || [])][0]; if (file) { e.preventDefault(); pickFile(file); } };
+      chatbox.ondragover = e => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); };
+      chatbox.ondrop = e => { const file = e.dataTransfer?.files?.[0]; if (file) { e.preventDefault(); pickFile(file); } };
+    }
     input.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } };
     if (staff) {
       const picker = $('.attach input');
@@ -471,7 +527,7 @@
       '<div class="chat-page">' +
       '<aside class="courses-panel" aria-label="รายวิชา"><h2>' + (me.role === 'teacher' ? 'วิชาที่สอน' : 'วิชาของฉัน') + '</h2><div class="course-list">' +
       me.courses.map(c => '<button type="button" class="course-item" data-id="' + c.id + '"><span class="dot c' + (c.id % 4) + '"></span><span><b>' + esc(c.name) + '</b><small>' + esc(c.code) + '</small></span></button>').join('') +
-      '</div><div class="panel-tip">' + pose('teach', 'tip-pose') + '<p>' + (me.role === 'teacher' ? 'ลองพิมพ์ “ออกข้อสอบ 20 ข้อ บท 1-3” หรือแนบร่างข้อสอบให้ตรวจ' : 'ถามเรื่องเรียน หรือพิมพ์ “ติวกลางภาค” เพื่อทำข้อฝึก') + '</p></div></aside>' +
+      '</div><div class="panel-tip">' + pose('teach', 'tip-pose') + '<p>' + (me.role === 'teacher' ? 'ลองพิมพ์ “ออกข้อสอบ 20 ข้อ บท 1-3” หรือแนบร่างข้อสอบให้ตรวจ' : 'ถามเรื่องเรียน พิมพ์ “ติวกลางภาค” เพื่อทำข้อฝึก หรือแนบรูปวิธีทำให้ตรวจ') + '</p></div></aside>' +
       '<div class="work"></div></div>';
 
     const work = root.querySelector('.work'), views = new Map();

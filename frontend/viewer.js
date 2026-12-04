@@ -86,7 +86,8 @@
       '</header><p class="doc-note" role="status"></p><div class="doc-body"><div class="doc-pages"></div></div>';
     tab.body = tab.el.querySelector('.doc-body');
     const pages = tab.el.querySelector('.doc-pages'), note = tab.el.querySelector('.doc-note'), where = tab.el.querySelector('.where');
-    if (!info.has_file) note.textContent = 'เอกสารนี้อัปโหลดก่อนระบบเก็บไฟล์ต้นฉบับ จึงแสดงได้เฉพาะข้อความ และยังแชร์หรือดาวน์โหลดไม่ได้';
+    if (info.filename === 'note.txt') note.textContent = 'โน้ตจากอาจารย์';
+    else if (!info.has_file) note.textContent = 'เอกสารนี้อัปโหลดก่อนระบบเก็บไฟล์ต้นฉบับ จึงแสดงได้เฉพาะข้อความ และยังแชร์หรือดาวน์โหลดไม่ได้';
     else if (info.kind === 'pptx') note.textContent = 'สไลด์แสดงเป็นข้อความ กดดาวน์โหลดหรือแชร์เพื่อเปิดไฟล์จริง';
 
     if (paged) {

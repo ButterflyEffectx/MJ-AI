@@ -171,6 +171,28 @@ def _thumbnail(source: str) -> bytes | None:
     return None
 
 
+def work_pages(path: str, max_pages: int) -> tuple[list[bytes], str, int]:
+    """ไฟล์วิธีทำของนักศึกษา คืน (ภาพ JPEG, ข้อความ, จำนวนหน้าทั้งหมด)"""
+    kind = detect(path)
+    if kind == "image":
+        return [_jpeg(pymupdf.Pixmap(path))], "", 1
+    if kind == "pptx":
+        with zipfile.ZipFile(path) as z:
+            texts, pictures = _pptx_pages(z)
+        return [image for _, image in pictures[:max_pages]], "\n".join(texts[n] for n in sorted(texts)[:max_pages]), len(texts)
+    if kind != "pdf":
+        raise ValueError(UNSUPPORTED)
+    images = []
+    with pymupdf.open(path) as pdf:
+        total = pdf.page_count
+        for number in range(min(total, max_pages)):
+            page = pdf[number]
+            zoom = min(2.5, 1600 / max(page.rect.width, page.rect.height))
+            images.append(_jpeg(page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom))))
+            free_cache()
+    return images, "", total
+
+
 def read_pages(source: str | bytes) -> tuple[dict, list]:
     """ข้อความรายหน้า และภาพ JPEG ของหน้าที่ต้องให้โมเดลถอดข้อความ"""
     kind = detect(source)

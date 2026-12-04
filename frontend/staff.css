@@ -132,3 +132,32 @@
 .btn.danger{background:#fff;color:#8f2f1c;border-color:#e0b4a9}.btn.danger:hover{background:#fcebe7}
 .doc-review{border:1.5px solid #c2d3c5;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:600;color:#234f39;white-space:nowrap;cursor:pointer}.doc-review:hover{background:#eef5ed;border-color:#4f8a62}
 @media(max-width:700px){.doc-row>.doc-review{grid-column:2;grid-row:4;justify-self:start}}
+
+/* อัปโหลดไฟล์คู่กับโน้ตสั้น */
+.add-row{display:grid;grid-template-columns:minmax(0,1fr) 272px;gap:12px;margin-bottom:12px;align-items:stretch}.add-row .dropzone{margin:0}
+.note-add{display:flex;align-items:center;gap:14px;text-align:left;padding:16px 18px;border:1.5px solid #e2c98a;border-radius:18px;background:linear-gradient(135deg,#fff8e6,#fffdf7);cursor:pointer;transition:transform .18s,box-shadow .18s,border-color .18s}
+.note-add:hover{transform:translateY(-2px);border-color:#c99a2e;box-shadow:0 8px 20px #8a5a1218}.note-add .drop-icon{background:#fdeec2;color:#8a5a12}
+.note-add b{display:block;font-size:15.5px}.note-add small{display:block;font-size:12.5px;color:#6d5a2c;line-height:1.5}
+.paper.note .file-tag{background:#a8780f}.paper.note .sheet{background:#fffaf0}.file-badge.note{background:#fdf0cf;color:#7a5410}
+
+/* กล่องสร้างรายวิชาและโน้ต */
+.mj-dialog{width:min(520px,94vw);max-height:92dvh;padding:0;border:0;border-radius:24px;overflow:auto;box-shadow:0 30px 80px #07170f59;animation:staff-in .25s ease both;color:var(--dark)}
+.mj-dialog::backdrop{background:#0f271c73;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.mj-dialog header{display:flex;align-items:center;gap:14px;padding:20px 22px;background:linear-gradient(135deg,#17492f,#2f7a50);color:#fff;border-bottom:3px solid #d6a93b}
+.mj-dialog header>div{flex:1;min-width:0}.mj-dialog h2{margin:0;font-size:20px;line-height:1.4}.mj-dialog header p{margin:0;font-size:13px;color:#d6ead9}
+.mj-dialog .mark{width:46px;height:46px;flex:none;border-radius:14px;background:#ffffff24;display:grid;place-items:center}.mj-dialog .mark svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mj-dialog .x{width:34px;height:34px;flex:none;border-radius:50%;font-size:22px;line-height:1;color:#fff;background:#ffffff26;cursor:pointer}.mj-dialog .x:hover{background:#ffffff4d}
+.mj-dialog .body{display:grid;gap:14px;padding:20px 22px 6px}
+.mj-dialog label{display:grid;gap:5px;font-weight:600;font-size:14.5px}.mj-dialog label small{font-weight:400;font-size:12.5px;color:var(--muted)}
+.mj-dialog .field{width:100%;font-weight:400;padding:11px 14px;border:1.5px solid #c2d3c5;border-radius:12px;background:#fbfdfb;color:var(--dark)}
+.mj-dialog .field:focus{border-color:#2f6a50;box-shadow:0 0 0 4px #2f6a501c;outline:0;background:#fff}
+.mj-dialog textarea.field{resize:vertical;line-height:1.7}
+.mj-dialog .problem{margin:0;color:#a63e29;font-size:13.5px}.mj-dialog .problem:empty{display:none}
+.mj-dialog footer{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px 20px}
+.preview-course{display:grid;gap:2px;padding:18px 20px;border-radius:18px;color:#fff;background:radial-gradient(circle at 90% 10%,#ffffff2e,transparent 45%),linear-gradient(135deg,#1e5842,#3a8a62)}
+.preview-course span{justify-self:start;font-size:12px;font-weight:700;border:1px solid #ffffff66;border-radius:7px;padding:0 9px;margin-bottom:14px}
+.preview-course b{font-size:19px;line-height:1.45;overflow-wrap:anywhere}.preview-course small{font-size:12.5px;color:#d6ead9}
+.templates{display:flex;flex-wrap:wrap;gap:8px}
+.templates button{border:1.5px solid #c2d3c5;border-radius:20px;padding:5px 14px;font-size:13.5px;font-weight:600;color:#245b40;cursor:pointer}
+.templates button:hover{background:#eef5ed}.templates button[aria-pressed=true]{background:#1e5842;border-color:#1e5842;color:#fff}
+@media(max-width:700px){.add-row{grid-template-columns:1fr}}

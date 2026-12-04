@@ -48,7 +48,7 @@ def matches(value, schema: dict) -> bool:
 
 
 def ask_json(system: str, user: str, schema: dict, max_tokens: int = 4000, fast: bool = False,
-             images: list[bytes] | None = None, timeout: int | None = None) -> dict:
+             images: list[bytes] | None = None, timeout: int | None = None, thinking: str | None = None) -> dict:
     """ได้ JSON ตาม schema ถ้าผลใช้ไม่ได้จะลองซ้ำ 1 ครั้ง
 
     fast=True  ใช้โมเดลเล็กพร้อมให้ API บังคับ schema (งานจัดประเภทสั้นๆ)
@@ -61,7 +61,7 @@ def ask_json(system: str, user: str, schema: dict, max_tokens: int = 4000, fast:
         raise LLMUnavailable(str(exc)) from exc
     model = config.LLM_FAST_MODEL if fast else config.LLM_MODEL
     options = {"response_mime_type": "application/json", "max_output_tokens": max_tokens,  # รวม token ที่ใช้คิด
-               "thinking_config": types.ThinkingConfig(thinking_level=config.LLM_THINKING)}
+               "thinking_config": types.ThinkingConfig(thinking_level=thinking or config.LLM_THINKING)}
     if fast:
         options["response_json_schema"] = schema
     else:
